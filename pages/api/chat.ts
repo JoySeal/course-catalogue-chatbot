@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { OpenAIEmbeddings } from 'langchain/embeddings/openai';
-import { PineconeStore } from 'langchain/vectorstores/pinecone';
-import { AIMessage, HumanMessage } from 'langchain/schema';
+import { OpenAIEmbeddings } from '@langchain/openai';
+import { PineconeStore } from '@langchain/pinecone';
+import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import { makeChain } from '@/utils/makechain';
 import { pinecone } from '@/utils/pinecone-client';
 import { PINECONE_INDEX_NAME, PINECONE_NAME_SPACE } from '@/config/pinecone';
@@ -43,18 +43,17 @@ export default async function handler(
     //create chain
     const chain = makeChain(vectorStore);
 
-    const pastMessages = history.map((message: string, i: number) => {
-      if (i % 2 === 0) {
-        return new HumanMessage(message);
-      } else {
-        return new AIMessage(message);
-      }
-    });
+    const pastMessages = (history ?? []).flatMap(
+      ([userMessage, assistantMessage]: [string, string]) => [
+        new HumanMessage(userMessage),
+        new AIMessage(assistantMessage),
+      ],
+    );
 
     //Ask a question using chat history
-    const response = await chain.call({
+    const response = await chain.invoke({
       question: sanitizedQuestion,
-      chat_history: pastMessages
+      chat_history: pastMessages,
     });
 
     console.log('response', response);

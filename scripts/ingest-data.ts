@@ -1,16 +1,16 @@
-import { RecursiveCharacterTextSplitter } from 'langchain/text_splitter';
-import { OpenAIEmbeddings } from 'langchain/embeddings/openai';
-import { PineconeStore } from 'langchain/vectorstores/pinecone';
+import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+import { OpenAIEmbeddings } from '@langchain/openai';
+import { PineconeStore } from '@langchain/pinecone';
 import { pinecone } from '@/utils/pinecone-client';
-import { CSVLoader } from 'langchain/document_loaders/fs/csv';
+import { CSVLoader } from '@langchain/community/document_loaders/fs/csv';
 import { PINECONE_INDEX_NAME, PINECONE_NAME_SPACE } from '@/config/pinecone';
-import { DirectoryLoader } from 'langchain/document_loaders/fs/directory';
+import { DirectoryLoader } from '@langchain/classic/document_loaders/fs/directory';
 
 const filePath = 'docs';
 export const run = async () => {
   try {
     const directoryLoader = new DirectoryLoader(filePath, {
-      '.csv': (path) => new CSVLoader(path),
+      '.csv': (path: string) => new CSVLoader(path),
     });
     const rawDocs = await directoryLoader.load();
 

@@ -1,23 +1,20 @@
-import { PineconeClient } from '@pinecone-database/pinecone';
+import { Pinecone } from '@pinecone-database/pinecone';
 
-if (!process.env.PINECONE_ENVIRONMENT || !process.env.PINECONE_API_KEY) {
-  throw new Error('Pinecone environment or api key vars missing');
+const pineconeApiKey = process.env.PINECONE_API_KEY;
+
+if (!pineconeApiKey) {
+  throw new Error('Pinecone api key var missing');
 }
 
-async function initPinecone() {
+function initPinecone() {
   try {
-    const pinecone = new PineconeClient();
-
-    await pinecone.init({
-      environment: process.env.PINECONE_ENVIRONMENT ?? '', //this is in the dashboard
-      apiKey: process.env.PINECONE_API_KEY ?? '',
+    return new Pinecone({
+      apiKey: pineconeApiKey!,
     });
-
-    return pinecone;
   } catch (error) {
     console.log('error', error);
     throw new Error('Failed to initialize Pinecone Client');
   }
 }
 
-export const pinecone = await initPinecone();
+export const pinecone = initPinecone();

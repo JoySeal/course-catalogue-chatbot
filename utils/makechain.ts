@@ -1,7 +1,6 @@
-import { ChatOpenAI } from 'langchain/chat_models/openai';
-import { PineconeStore } from 'langchain/vectorstores/pinecone';
-import { ConversationalRetrievalQAChain } from 'langchain/chains';
-import { BufferMemory } from "langchain/memory";
+import { ChatOpenAI } from '@langchain/openai';
+import { PineconeStore } from '@langchain/pinecone';
+import { ConversationalRetrievalQAChain } from '@langchain/classic/chains';
 
 
 const CONDENSE_TEMPLATE = `Given the following conversation and a follow up question, rephrase the follow up question to be a standalone question.
@@ -26,7 +25,7 @@ export const makeChain = (vectorstore: PineconeStore) => {
 
   const model = new ChatOpenAI({
     temperature: 0, // increase temepreature to get more creative answers
-    modelName: 'gpt-4', 
+    model: 'gpt-4',
     streaming: true,
   });
 
